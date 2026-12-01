@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111827">
+  <title>StockPilot | Product Management</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="/css/style.css?v=2" rel="stylesheet">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="#" data-page="dashboard">
+      <span class="brand-mark"><i class="bi bi-box-seam"></i></span>
+      <span><strong>StockPilot</strong><small>INVENTORY MANAGER</small></span>
+    </a>
+    <div class="nav-caption">WORKSPACE</div>
+    <nav class="side-nav">
+      <a class="nav-link active" href="#" data-page="dashboard"><i class="bi bi-grid-1x2"></i> Dashboard</a>
+      <a class="nav-link" href="#" data-page="products"><i class="bi bi-boxes"></i> Products</a>
+      <a class="nav-link" href="#" data-page="inventory"><i class="bi bi-clipboard-data"></i> Inventory</a>
+      <a class="nav-link" href="#" data-page="reports"><i class="bi bi-bar-chart-line"></i> Reports & Analytics</a>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="sidebar-note"><i class="bi bi-shield-check"></i><span><b>Local database</b><small>Connected through Spring Boot</small></span></div>
+      <div class="sidebar-user"><div class="avatar">PM</div><div><b>Product Manager</b><small>Administrator</small></div></div>
+    </div>
+  </aside>
+
+  <main class="main-area">
+    <header class="topbar">
+      <div class="d-flex align-items-center gap-3">
+        <button class="icon-btn mobile-menu" id="menuToggle" aria-label="Toggle menu"><i class="bi bi-list"></i></button>
+        <div><div class="eyebrow" id="pageEyebrow">OVERVIEW</div><h1 id="pageTitle">Dashboard</h1></div>
+      </div>
+      <div class="top-actions">
+        <span class="connection-pill"><span></span> MySQL workspace</span>
+        <button class="icon-btn" id="refreshButton" title="Refresh data"><i class="bi bi-arrow-clockwise"></i></button>
+        <button class="btn btn-primary btn-sm px-3" id="topAddButton"><i class="bi bi-plus-lg me-1"></i> Add product</button>
+      </div>
+    </header>
+
+    <div class="content-wrap">
+      <div id="alertArea" aria-live="polite"></div>
+
+      <section class="page-section active" id="page-dashboard">
+        <div class="welcome-row">
+          <div><h2>Good to see you.</h2><p>Here is what's happening with your inventory today.</p></div>
+          <div class="date-chip"><i class="bi bi-calendar3"></i><span id="todayLabel"></span></div>
+        </div>
+        <div class="row g-3 metric-grid">
+          <div class="col-12 col-sm-6 col-xl-3"><div class="metric-card"><div class="metric-top"><span>Total products</span><span class="metric-icon purple"><i class="bi bi-box"></i></span></div><div class="metric-value" id="metricProducts">—</div><div class="metric-foot">Unique product records</div></div></div>
+          <div class="col-12 col-sm-6 col-xl-3"><div class="metric-card"><div class="metric-top"><span>Total units in stock</span><span class="metric-icon blue"><i class="bi bi-stack"></i></span></div><div class="metric-value" id="metricUnits">—</div><div class="metric-foot">Combined available quantity</div></div></div>
+          <div class="col-12 col-sm-6 col-xl-3"><div class="metric-card"><div class="metric-top"><span>Inventory value</span><span class="metric-icon green"><i class="bi bi-currency-rupee"></i></span></div><div class="metric-value" id="metricValue">—</div><div class="metric-foot">Price × quantity</div></div></div>
+          <div class="col-12 col-sm-6 col-xl-3"><div class="metric-card"><div class="metric-top"><span>Low-stock items</span><span class="metric-icon orange"><i class="bi bi-exclamation-triangle"></i></span></div><div class="metric-value" id="metricLow">—</div><div class="metric-foot">Below 10 units</div></div></div>
+        </div>
+
+        <div class="row g-3 mt-1">
+          <div class="col-12 col-xl-7"><div class="panel-card h-100"><div class="panel-heading"><div><h3>Inventory overview</h3><p>Stock quantity by product</p></div><a href="#" class="text-link" data-page="inventory">View inventory <i class="bi bi-arrow-right"></i></a></div><div class="chart-box"><canvas id="stockChart"></canvas></div></div></div>
+          <div class="col-12 col-xl-5"><div class="panel-card h-100"><div class="panel-heading"><div><h3>Category breakdown</h3><p>Products grouped by category</p></div></div><div class="chart-box chart-doughnut"><canvas id="categoryChart"></canvas></div><div id="categoryLegend" class="category-legend"></div></div></div>
+        </div>
+        <div class="panel-card mt-3">
+          <div class="panel-heading"><div><h3>Low-stock attention</h3><p>Products that may need replenishment</p></div><a href="#" class="text-link" data-page="inventory">Manage stock <i class="bi bi-arrow-right"></i></a></div>
+          <div class="table-responsive"><table class="table modern-table mb-0"><thead><tr><th>Product</th><th>Category</th><th>Price</th><th>Available units</th><th>Status</th><th></th></tr></thead><tbody id="lowStockTable"><tr><td colspan="6" class="empty-state">Loading inventory…</td></tr></tbody></table></div>
+        </div>
+      </section>
+
+      <section class="page-section" id="page-products">
+        <div class="section-intro"><div><h2>Product catalogue</h2><p>Create, update and maintain your product records.</p></div><button class="btn btn-primary" id="productsAddButton"><i class="bi bi-plus-lg me-1"></i> New product</button></div>
+        <div class="panel-card">
+          <div class="toolbar">
+            <div class="search-wrap"><i class="bi bi-search"></i><input id="searchInput" class="form-control" placeholder="Search product name or category…"></div>
+            <select id="categoryFilter" class="form-select filter-select"><option value="">All categories</option></select>
+            <select id="stockFilter" class="form-select filter-select"><option value="">All stock levels</option><option value="low">Low stock (&lt; 10)</option><option value="available">In stock (10+)</option><option value="out">Out of stock</option></select>
+            <button class="btn btn-outline-secondary" id="exportProducts"><i class="bi bi-download me-1"></i> Export CSV</button>
+          </div>
+          <div class="table-responsive"><table class="table modern-table mb-0"><thead><tr><th>ID</th><th>Product</th><th>Category</th><th>Unit price</th><th>Quantity</th><th>Stock status</th><th class="text-end">Actions</th></tr></thead><tbody id="productsTable"><tr><td colspan="7" class="empty-state">Loading products…</td></tr></tbody></table></div>
+          <div class="table-footer"><span id="productsResultCount">0 products</span><button class="btn btn-sm btn-light" id="clearFilters">Clear filters</button></div>
+        </div>
+      </section>
+
+      <section class="page-section" id="page-inventory">
+        <div class="section-intro"><div><h2>Inventory control</h2><p>Monitor stock availability and identify replenishment needs.</p></div><button class="btn btn-outline-primary" id="inventoryExport"><i class="bi bi-download me-1"></i> Export inventory</button></div>
+        <div class="row g-3 mb-3">
+          <div class="col-md-4"><div class="mini-stat"><span>Available units</span><b id="inventoryUnits">—</b></div></div>
+          <div class="col-md-4"><div class="mini-stat"><span>Low-stock products</span><b id="inventoryLow">—</b></div></div>
+          <div class="col-md-4"><div class="mini-stat"><span>Out of stock</span><b id="inventoryOut">—</b></div></div>
+        </div>
+        <div class="panel-card"><div class="panel-heading"><div><h3>Stock register</h3><p>Use the edit action to update product quantity.</p></div></div>
+          <div class="table-responsive"><table class="table modern-table mb-0"><thead><tr><th>Product</th><th>Category</th><th>Unit price</th><th>Quantity</th><th>Stock level</th><th class="text-end">Action</th></tr></thead><tbody id="inventoryTable"><tr><td colspan="6" class="empty-state">Loading inventory…</td></tr></tbody></table></div>
+        </div>
+      </section>
+
+      <section class="page-section" id="page-reports">
+        <div class="section-intro"><div><h2>Reports & analytics</h2><p>Explore product data and export filtered results.</p></div><button class="btn btn-outline-secondary" id="reportsExport"><i class="bi bi-file-earmark-spreadsheet me-1"></i> Export current data</button></div>
+        <div class="row g-3">
+          <div class="col-12 col-lg-4"><div class="report-card"><div class="report-icon"><i class="bi bi-currency-rupee"></i></div><h3>Minimum price report</h3><p>Find products at or above a price.</p><form id="priceReport" class="report-form"><label for="minPrice">Minimum price (₹)</label><div class="input-group"><input class="form-control" id="minPrice" type="number" min="0" step="0.01" required><button class="btn btn-primary">Run</button></div></form></div></div>
+          <div class="col-12 col-lg-4"><div class="report-card"><div class="report-icon"><i class="bi bi-tags"></i></div><h3>Category report</h3><p>View products in a selected category.</p><form id="categoryReport" class="report-form"><label for="reportCategory">Category name</label><div class="input-group"><input class="form-control" id="reportCategory" required placeholder="e.g. Electronics"><button class="btn btn-primary">Run</button></div></form></div></div>
+          <div class="col-12 col-lg-4"><div class="report-card"><div class="report-icon"><i class="bi bi-trophy"></i></div><h3>Top stock report</h3><p>Rank products by available quantity.</p><form id="topStockReport" class="report-form"><label for="limit">Number of products (1–100)</label><div class="input-group"><input class="form-control" id="limit" type="number" min="1" max="100" value="5" required><button class="btn btn-primary">Run</button></div></form></div></div>
+        </div>
+        <div class="panel-card mt-3"><div class="panel-heading"><div><h3 id="reportTitle">Report results</h3><p id="reportSubtitle">Run a report above or view all products.</p></div><button class="btn btn-sm btn-light" id="allProductsReport">Show all</button></div>
+          <div class="table-responsive"><table class="table modern-table mb-0"><thead><tr><th>ID</th><th>Product</th><th>Category</th><th>Price</th><th>Quantity</th><th>Status</th></tr></thead><tbody id="reportsTable"><tr><td colspan="6" class="empty-state">No report selected.</td></tr></tbody></table></div>
+        </div>
+      </section>
+
+      <footer class="app-footer"><span>StockPilot · Product Management System</span><span>Spring Boot <i class="bi bi-dot"></i> MySQL</span></footer>
+    </div>
+  </main>
+</div>
+
+<div class="modal fade" id="productModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+    <div class="modal-header"><div><div class="eyebrow">PRODUCT DETAILS</div><h2 class="modal-title fs-5" id="modalTitle">Add new product</h2></div><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+    <form id="productForm"><div class="modal-body">
+      <input type="hidden" id="productId">
+      <div class="mb-3"><label class="form-label" for="productName">Product name</label><input class="form-control" id="productName" maxlength="100" required placeholder="Enter product name"></div>
+      <div class="mb-3"><label class="form-label" for="category">Category</label><input class="form-control" id="category" maxlength="50" required placeholder="e.g. Electronics"></div>
+      <div class="row"><div class="col-6 mb-3"><label class="form-label" for="price">Price (₹)</label><input class="form-control" id="price" type="number" min="0.01" step="0.01" required></div><div class="col-6 mb-3"><label class="form-label" for="quantity">Quantity</label><input class="form-control" id="quantity" type="number" min="0" step="1" required></div></div>
+      <div class="form-hint"><i class="bi bi-info-circle me-1"></i> Products with fewer than 10 units are marked as low stock.</div>
+    </div><div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button><button class="btn btn-primary px-4" type="submit" id="saveButton">Save product</button></div></form>
+  </div></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script src="/js/app.js?v=2"></script>
+</body>
+</html>
