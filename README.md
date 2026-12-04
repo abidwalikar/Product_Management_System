@@ -1,10 +1,11 @@
-# Product Management System
+# 📦 Product Management System
 
-Live Project: Visit Product Management System
+**Live Project:** [Visit Product Management System](https://productmanagementsystem-production-cb4e5e33.up.railway.app/)
 
-GitHub Repository: Product Management System
+**GitHub Repository:** [Product Management System](https://github.com/abidwalikar/Product_Management_System)
 
-📌 Overview
+#📌 Overview
+
 A web-based **Product Management System** developed using Spring Boot, MySQL, HTML, CSS, Bootstrap, and JavaScript. The application allows users to add, view, update, delete, search, and manage products through a modern and user-friendly dashboard. It also provides inventory monitoring and reports to help users manage product stock efficiently.
 
 ## Features
